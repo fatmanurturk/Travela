@@ -23,6 +23,9 @@ if (args.Contains("--identity-unit")) { IdentityNumberChecks.Run(); return; }
 if (args.Contains("--seat-unit")) { SeatRulesChecks.Unit(); return; }
 if (args.Contains("--test-db-unit")) { SqlTestDatabaseChecks.Run(); return; }
 if (args.Contains("--staff-profile-unit")) { StaffProfileChecks.Unit(); return; }
+if (args.Contains("--driver-import-unit")) { await DriverImportChecks.Run(); return; }
+if (args.Contains("--driver-duty-unit")) { DriverDutyChecks.Unit(); return; }
+if (args.Contains("--driver-precheck-unit")) { DriverPrecheckChecks.Unit(); return; }
 if (args.Contains("--trip-export-unit")) { await TripExportChecks.Unit(); return; }
 if (args.Contains("--segment-tests")) { await SegmentInventoryChecks.Run(); return; }
 using var source = new TravelaDbContextFactory().CreateDbContext([]);
@@ -70,7 +73,7 @@ var log = new System.Text.StringBuilder();
 var passed = 0;
 try
 {
-    if (args.Contains("--staff-profile-tests")) await StaffProfileChecks.BeforeMigration(db);
+    if (args.Contains("--staff-profile-tests") || args.Contains("--driver-duty-tests")) await StaffProfileChecks.BeforeMigration(db);
     if (args.Contains("--trip-export-tests")) await TripExportChecks.BeforeMigration(db);
     await db.Database.MigrateAsync();
     if (args.Contains("--staff-profile-tests")) await StaffProfileChecks.AfterMigration(db, Check);
@@ -106,6 +109,7 @@ try
     start.Environment["Jwt__Issuer"] = "PaymentTests"; start.Environment["Jwt__Audience"] = "PaymentTests";
     start.Environment["Payments__RecoveryEnabled"] = "false";
     start.Environment["Notifications__WorkerEnabled"] = "false";
+    start.Environment["DriverDuty__WorkerEnabled"] = "false";
     start.Environment["Iyzico__ApiKey"] = "sandbox-test-key";
     start.Environment["Iyzico__SecretKey"] = "sandbox-test-secret";
     start.Environment["Iyzico__CallbackBaseUrl"] = "https://example.test";
@@ -130,16 +134,17 @@ try
         await TripExportChecks.Run(db, http, Check, admin, c1, u1);
         Console.WriteLine($"Trip export checks: {passed} passed."); return;
     }
-    if (args.Contains("--staff-profile-tests") || args.Contains("--staff-tests")) {
+    if (args.Contains("--staff-profile-tests") || args.Contains("--staff-tests") || args.Contains("--driver-duty-tests")) {
         var companyRole = new Role { Name = "Company" };
         foreach (var name in new[] { "trip.view", "trip.create", "trip.update" }) {
             var permission = await db.Permissions.SingleOrDefaultAsync(p => p.Name == name) ?? new Permission { Name = name };
             db.RolePermissions.Add(new RolePermission { Role = companyRole, Permission = permission });
         }
         await db.SaveChangesAsync();
-        if (args.Contains("--staff-profile-tests")) await StaffProfileChecks.Run(db, http, Check, c1, c2, u1);
+        if (args.Contains("--driver-duty-tests")) await DriverDutyChecks.Run(db, http, Check, c1, c2, u1, trip);
+        else if (args.Contains("--staff-profile-tests")) await StaffProfileChecks.Run(db, http, Check, c1, c2, u1);
         else await StaffChecks.Run(db, http, Check);
-        Console.WriteLine($"Staff profile checks: {passed} passed."); return;
+        Console.WriteLine($"{(args.Contains("--driver-duty-tests") ? "Driver duty SQL/API" : "Staff profile")} checks: {passed} passed."); return;
     }
     if (args.Contains("--hold-rate")) {
         HttpResponseMessage? response = null;

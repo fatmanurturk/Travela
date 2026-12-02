@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { apiUrl } from "../api";
 import { fetchWithCrewConflict } from "../crewRequests";
 import TripCrewFields from "./TripCrewFields";
+import DriverDutyPanel from "./DriverDutyPanel";
 import type { CrewSelection, StaffMember } from "./TripCrewFields";
 
-export default function TripCrewPanel({ tripId, editable, saved }: { tripId: number; editable: boolean; saved: () => void }) {
+export default function TripCrewPanel({ tripId, editable, saved, departureTime, arrivalTime }: { tripId: number; editable: boolean; saved: () => void; departureTime: string; arrivalTime: string }) {
   const [data, setData] = useState<{ crew: StaffMember[]; changeVersion: number } | null>(null);
   const [value, setValue] = useState<CrewSelection | null>(null);
   const [editing, setEditing] = useState(false); const [revision, setRevision] = useState(0);
@@ -29,7 +30,8 @@ export default function TripCrewPanel({ tripId, editable, saved }: { tripId: num
         setEditing(false); setRevision(v => v + 1); saved();
       } catch (cause) { setError(cause instanceof Error ? cause.message : "Ekip kaydedilemedi."); }
       finally { setBusy(false); }
-    }}><TripCrewFields tripId={tripId} value={value} onChange={setValue} disabled={busy} />
+    }}><TripCrewFields tripId={tripId} value={value} onChange={setValue} disabled={busy} departureTime={departureTime} arrivalTime={arrivalTime} />
       <div className="detail-actions"><button type="submit" className="primary-button" disabled={busy || !value}>Ekibi kaydet</button><button type="button" className="secondary-button" disabled={busy} onClick={() => setEditing(false)}>Vazgeç</button></div></form>}
+    {!editing && <DriverDutyPanel tripId={tripId} revision={revision} departureTime={departureTime} arrivalTime={arrivalTime} />}
   </section>;
 }

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { apiUrl } from "../api";
+import DriverDutyPrecheck from "./DriverDutyPrecheck";
 import "./TripCrew.css";
 
 export type CrewSelection = { drivers: number[]; attendants: number[] };
 export type StaffMember = { id: number; fullName: string; duty: "Driver" | "Attendant"; currentDuty?: string; isActive: boolean; phone?: string | null };
-export default function TripCrewFields({ tripId, value, onChange, disabled = false }: {
+export default function TripCrewFields({ tripId, value, onChange, disabled = false, departureTime, arrivalTime }: {
   tripId?: number; value: CrewSelection | null; onChange: Dispatch<SetStateAction<CrewSelection | null>>; disabled?: boolean;
+  departureTime?: string; arrivalTime?: string;
 }) {
   const [people, setPeople] = useState<StaffMember[]>([]);
   const [assigned, setAssigned] = useState<StaffMember[]>([]);
@@ -30,14 +32,14 @@ export default function TripCrewFields({ tripId, value, onChange, disabled = fal
     <div className="crew-options">{([ ["drivers", "Driver", "Şoförler"], ["attendants", "Attendant", "Muavinler"] ] as const).map(([field, duty, label]) => {
       const ids = value?.[field] ?? [];
       const options = [...people.filter(s => s.isActive && s.duty === duty), ...assigned.filter(s => s.duty === duty && !people.some(p => p.id === s.id && p.isActive && p.duty === duty))];
-      return <fieldset key={field} disabled={disabled || loading || !!error}><legend>{label}</legend>
+      return <div key={field}><fieldset disabled={disabled || loading || !!error}><legend>{label}</legend>
         {options.map(person => <label className="crew-choice" key={person.id}><input type="checkbox" checked={ids.includes(person.id)}
           disabled={((!person.isActive || person.currentDuty != null && person.currentDuty !== duty) && !ids.includes(person.id)) || (value?.[field === "drivers" ? "attendants" : "drivers"] ?? []).includes(person.id)}
           onChange={event => { const checked = event.target.checked; onChange(current => ({ ...(current ?? { drivers: [], attendants: [] }), [field]: checked ? [...new Set([...(current?.[field] ?? []), person.id])] : (current?.[field] ?? []).filter(id => id !== person.id) })); }} />
           <span>{person.fullName}{!person.isActive && <small>Pasif — mevcut atama</small>}{person.currentDuty && person.currentDuty !== duty && <small>Görevi değişmiş — mevcut atama</small>}</span></label>)}
         {!people.some(s => s.isActive && s.duty === duty) && <p>Aktif {duty === "Driver" ? "şoför" : "muavin"} kaydı bulunmuyor.</p>}
         <a href="/company/staff" target="_blank" rel="noopener noreferrer">Personel ekle (yeni sekme)</a>
-      </fieldset>;
+      </fieldset>{field === "drivers" && value && !loading && !error && <DriverDutyPrecheck tripId={tripId} drivers={value.drivers} departureTime={departureTime} arrivalTime={arrivalTime} />}</div>;
     })}</div>
     <button type="button" className="secondary-button" disabled={loading || disabled} onClick={() => setRevision(v => v + 1)}>Personel listesini yenile</button>
   </section>;

@@ -751,7 +751,8 @@ function TripManagement() {
                 } catch (e) { setError((e as Error).message); }
               }}>Sefere özel durakları düzenle</button> : <><JourneyFields value={journeyDraft} onChange={setJourneyDraft} disabled={saving} fullPrice={Number(tripForm.price)} /><button type="button" className="secondary-button" onClick={() => setJourneyDraft(null)}>Güzergâh şablonunu kullan</button></>}
             </details>}
-            {!isAdmin && <TripCrewFields key={`crew:${editingTrip?.id ?? "new"}`} tripId={editingTrip?.id} value={crew} onChange={setCrew} disabled={saving} />}
+            {!isAdmin && <TripCrewFields key={`crew:${editingTrip?.id ?? "new"}`} tripId={editingTrip?.id} value={crew} onChange={setCrew} disabled={saving} departureTime={tripForm.departureTime ? `${tripForm.departureTime}+03:00` : ""} arrivalTime={tripForm.arrivalTime ? `${tripForm.arrivalTime}+03:00` : ""} />}
+            {!isAdmin && !editingTrip && scheduleMode !== "single" && <p>Şoför ön kontrolü yukarıdaki kalkış–varış aralığı içindir. Tekrarlanan seferlerin tamamı için atama çakışmaları kaydederken ayrıca kontrol edilir.</p>}
             {!editingTrip && scheduleMode !== "single" && <section className="trip-repeat" aria-labelledby="trip-repeat-title">
               <h3 id="trip-repeat-title">Sefer takvimi</h3>
               <p>Kalkış ve varış alanları ilk seferin saatini ve yolculuk süresini belirler. Aynı otobüs, güzergâh, terminal ve fiyat seçilen tarihlere uygulanır. Bir işlemde en fazla 100 sefer kaydedilir.</p>
@@ -913,7 +914,7 @@ function TripManagement() {
               </div>
               <p className="trip-helper">Boş koltuk sayısı ödeme tutmaları ve satılmış biletlerle güncellenir. Eski ücretsiz kayıtlar korunur; ödenmiş bilet sayılmaz.</p>
               <JourneyStops journey={detail} />
-              {!isAdmin && <TripCrewPanel key={`crew:${detail.id}:${detail.updatedAt}`} tripId={detail.id} editable={["Scheduled", "InProgress"].includes(normalizeStatus(detail.status))} saved={() => { void openDetail(detail.id, true); void loadTrips(); }} />}
+              {!isAdmin && <TripCrewPanel key={`crew:${detail.id}:${detail.updatedAt}`} tripId={detail.id} departureTime={detail.departureTime} arrivalTime={detail.arrivalTime} editable={["Scheduled", "InProgress"].includes(normalizeStatus(detail.status))} saved={() => { void openDetail(detail.id, true); void loadTrips(); }} />}
               <TripStopsEditor key={`stops:${detail.id}`} id={detail.id} fullPrice={detail.price} saved={() => { void openDetail(detail.id, true); void loadTrips(); }} />
               {normalizeStatus(detail.status) === "Scheduled" && <TripChangeEditor key={detail.id} trip={detail} buses={buses.filter(bus => bus.companyId === detail.companyId && bus.isActive)} saved={() => { void openDetail(detail.id, true); void loadTrips(); void loadSummary(); }} />}
               {normalizeStatus(detail.status) === "Scheduled" && <TripSeatEditor key={`${detail.id}:${detail.updatedAt}`} id={detail.id} saved={() => { void openDetail(detail.id, true); void loadTrips(); void loadSummary(); }} />}

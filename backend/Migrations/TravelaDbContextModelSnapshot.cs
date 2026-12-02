@@ -1768,6 +1768,254 @@ namespace Travela.API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Travela.Models.DriverActivity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("BusId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("CardInserted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("CrewMode")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("End")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Invalidated")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<int>("StaffId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Start")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("TachographUploadId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TripId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusId");
+
+                    b.HasIndex("TripId");
+
+                    b.HasIndex("StaffId", "CompanyId");
+
+                    b.HasIndex("TachographUploadId", "CompanyId", "StaffId");
+
+                    b.HasIndex("CompanyId", "StaffId", "Start", "End");
+
+                    b.ToTable("DriverActivities", t =>
+                        {
+                            t.HasCheckConstraint("CK_DriverActivities_Kind", "([Source] IN ('Manual','FileImport') AND [Kind] IN ('Driving','OtherWork','Availability','Break','Rest') AND [TachographUploadId] IS NULL) OR ([Source]='DDD' AND [Kind] IN ('Driving','OtherWork','Availability','BreakRest','Unknown') AND [TachographUploadId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_DriverActivities_Time", "[End] > [Start]");
+                        });
+                });
+
+            modelBuilder.Entity("Travela.Models.DriverCardBinding", b =>
+                {
+                    b.Property<int>("StaffId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CardIdentity")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HolderName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<DateTime>("LinkedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LinkedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("StaffId");
+
+                    b.HasIndex("LinkedBy");
+
+                    b.HasIndex("CompanyId", "CardIdentity")
+                        .IsUnique();
+
+                    b.HasIndex("StaffId", "CompanyId")
+                        .IsUnique();
+
+                    b.ToTable("DriverCardBindings");
+                });
+
+            modelBuilder.Entity("Travela.Models.DriverCoverage", b =>
+                {
+                    b.Property<int>("StaffId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DeclaredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DeclaredBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("End")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Start")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("StaffId");
+
+                    b.HasIndex("StaffId", "CompanyId")
+                        .IsUnique();
+
+                    b.ToTable("DriverCoverages", t =>
+                        {
+                            t.HasCheckConstraint("CK_DriverCoverages_Time", "[End] > [Start]");
+                        });
+                });
+
+            modelBuilder.Entity("Travela.Models.DriverDutyAudit", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<long?>("ActivityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("AfterJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("BeforeJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("StaffId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TripId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TripId", "At");
+
+                    b.HasIndex("CompanyId", "StaffId", "At");
+
+                    b.ToTable("DriverDutyAudits");
+                });
+
+            modelBuilder.Entity("Travela.Models.DriverDutyEvaluation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("InputHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ResultJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RuleVersion")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("RulesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId");
+
+                    b.HasIndex("CompanyId", "TripId", "At");
+
+                    b.ToTable("DriverDutyEvaluations");
+                });
+
             modelBuilder.Entity("Travela.Models.Permission", b =>
                 {
                     b.Property<int>("Id")
@@ -1787,6 +2035,48 @@ namespace Travela.API.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Permissions");
+                });
+
+            modelBuilder.Entity("Travela.Models.PlannedDriverActivity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("End")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("StaffId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Start")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId");
+
+                    b.HasIndex("StaffId", "CompanyId");
+
+                    b.HasIndex("CompanyId", "StaffId", "Start", "End");
+
+                    b.ToTable("PlannedDriverActivities", t =>
+                        {
+                            t.HasCheckConstraint("CK_PlannedDriverActivities_Value", "[End] > [Start] AND [Kind] IN ('Driving','OtherWork','Availability','Break','Rest')");
+                        });
                 });
 
             modelBuilder.Entity("Travela.Models.Role", b =>
@@ -1926,6 +2216,90 @@ namespace Travela.API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Travela.Models.TachographUpload", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CardIdentity")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("Cutoff")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataStart")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DownloadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HolderName")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<int>("Imported")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte[]>("Original")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ParsedJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ParserVersion")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("SignatureStatus")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<int>("StaffId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UploadedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UploadedBy");
+
+                    b.HasIndex("StaffId", "CompanyId");
+
+                    b.HasIndex("CompanyId", "StaffId", "Sha256")
+                        .IsUnique();
+
+                    b.ToTable("TachographUploads");
+                });
+
             modelBuilder.Entity("Travela.Models.TripCrew", b =>
                 {
                     b.Property<int>("TripId")
@@ -1949,6 +2323,101 @@ namespace Travela.API.Migrations
                     b.ToTable("TripCrews", null, t =>
                         {
                             t.HasCheckConstraint("CK_TripCrews_Duty", "[Duty] IN ('Driver','Attendant')");
+                        });
+                });
+
+            modelBuilder.Entity("Travela.Models.TripDutyPlan", b =>
+                {
+                    b.Property<int>("TripId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("UsesException")
+                        .HasColumnType("bit");
+
+                    b.HasKey("TripId");
+
+                    b.ToTable("TripDutyPlans");
+                });
+
+            modelBuilder.Entity("Travela.Models.TripDutyState", b =>
+                {
+                    b.Property<int>("TripId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("EvaluationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("VerifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Warning")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("TripId");
+
+                    b.HasIndex("EvaluationId");
+
+                    b.HasIndex("CompanyId", "Status");
+
+                    b.ToTable("TripDutyStates");
+                });
+
+            modelBuilder.Entity("Travela.Models.TripVehicleMotion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("End")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Moving")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("Start")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId", "Start");
+
+                    b.ToTable("TripVehicleMotions", t =>
+                        {
+                            t.HasCheckConstraint("CK_TripVehicleMotions_Time", "[End] > [Start]");
                         });
                 });
 
@@ -2436,6 +2905,100 @@ namespace Travela.API.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Travela.Models.DriverActivity", b =>
+                {
+                    b.HasOne("Travela.Api.Models.Bus", null)
+                        .WithMany()
+                        .HasForeignKey("BusId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Travela.Api.Models.Trip", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Travela.Models.CompanyStaff", null)
+                        .WithMany()
+                        .HasForeignKey("StaffId", "CompanyId")
+                        .HasPrincipalKey("Id", "CompanyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Travela.Models.TachographUpload", "TachographUpload")
+                        .WithMany()
+                        .HasForeignKey("TachographUploadId", "CompanyId", "StaffId")
+                        .HasPrincipalKey("Id", "CompanyId", "StaffId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("TachographUpload");
+                });
+
+            modelBuilder.Entity("Travela.Models.DriverCardBinding", b =>
+                {
+                    b.HasOne("Travela.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("LinkedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Travela.Models.CompanyStaff", null)
+                        .WithOne()
+                        .HasForeignKey("Travela.Models.DriverCardBinding", "StaffId", "CompanyId")
+                        .HasPrincipalKey("Travela.Models.CompanyStaff", "Id", "CompanyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Travela.Models.DriverCoverage", b =>
+                {
+                    b.HasOne("Travela.Models.CompanyStaff", null)
+                        .WithOne()
+                        .HasForeignKey("Travela.Models.DriverCoverage", "StaffId", "CompanyId")
+                        .HasPrincipalKey("Travela.Models.CompanyStaff", "Id", "CompanyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Travela.Models.DriverDutyAudit", b =>
+                {
+                    b.HasOne("Travela.Api.Models.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Travela.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Travela.Models.DriverDutyEvaluation", b =>
+                {
+                    b.HasOne("Travela.Api.Models.Trip", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Travela.Models.PlannedDriverActivity", b =>
+                {
+                    b.HasOne("Travela.Models.TripDutyPlan", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Travela.Models.CompanyStaff", null)
+                        .WithMany()
+                        .HasForeignKey("StaffId", "CompanyId")
+                        .HasPrincipalKey("Id", "CompanyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Travela.Models.RolePermission", b =>
                 {
                     b.HasOne("Travela.Models.Permission", "Permission")
@@ -2477,6 +3040,22 @@ namespace Travela.API.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Travela.Models.TachographUpload", b =>
+                {
+                    b.HasOne("Travela.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Travela.Models.CompanyStaff", null)
+                        .WithMany()
+                        .HasForeignKey("StaffId", "CompanyId")
+                        .HasPrincipalKey("Id", "CompanyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Travela.Models.TripCrew", b =>
                 {
                     b.HasOne("Travela.Api.Models.Trip", "Trip")
@@ -2495,6 +3074,38 @@ namespace Travela.API.Migrations
                     b.Navigation("Staff");
 
                     b.Navigation("Trip");
+                });
+
+            modelBuilder.Entity("Travela.Models.TripDutyPlan", b =>
+                {
+                    b.HasOne("Travela.Api.Models.Trip", null)
+                        .WithOne()
+                        .HasForeignKey("Travela.Models.TripDutyPlan", "TripId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Travela.Models.TripDutyState", b =>
+                {
+                    b.HasOne("Travela.Models.DriverDutyEvaluation", null)
+                        .WithMany()
+                        .HasForeignKey("EvaluationId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Travela.Api.Models.Trip", null)
+                        .WithOne()
+                        .HasForeignKey("Travela.Models.TripDutyState", "TripId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Travela.Models.TripVehicleMotion", b =>
+                {
+                    b.HasOne("Travela.Models.TripDutyPlan", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Travela.Models.User", b =>

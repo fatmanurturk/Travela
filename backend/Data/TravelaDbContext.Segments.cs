@@ -111,12 +111,12 @@ public partial class TravelaDbContext
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         await PrepareNewTripSnapshots(cancellationToken);
-        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        return await SaveWithDriverDuty(acceptAllChangesOnSuccess, cancellationToken);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         PrepareNewTripSnapshots(CancellationToken.None).GetAwaiter().GetResult();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        return SaveWithDriverDuty(acceptAllChangesOnSuccess, CancellationToken.None).GetAwaiter().GetResult();
     }
 }

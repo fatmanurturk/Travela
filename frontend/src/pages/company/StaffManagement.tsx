@@ -5,6 +5,7 @@ import type { StaffProfile } from "../../staffProfiles";
 import StaffPhoto from "../../components/StaffPhoto";
 import StaffProfileEditor from "../../components/StaffProfileEditor";
 import StaffDocuments, { DocumentStatus } from "../../components/StaffDocuments";
+import DriverActivities from "../../components/DriverActivities";
 import "../Admin.css";
 import "../../components/TripCrew.css";
 import "./StaffManagement.css";
@@ -46,6 +47,7 @@ export default function StaffManagement() {
       {editor === undefined && <><section className="staff-profile-section"><h3>Kişisel Bilgiler</h3><StaffPhoto id={detail.id} hasPhoto={detail.hasPhoto} revision={revision} /><dl className="staff-facts"><div><dt>Görev / Durum</dt><dd>{detail.duty === "Driver" ? "Şoför" : "Muavin"} · {detail.isActive ? "Aktif" : "Pasif"}</dd></div><div><dt>Telefon</dt><dd>{detail.phone || "Belirtilmedi"}</dd></div><div><dt>Acil durumda aranacak kişi</dt><dd>{detail.emergencyContactName || "Belirtilmedi"} · {detail.emergencyContactRelationship || "Yakınlık belirtilmedi"} · {detail.emergencyContactPhone || "Telefon belirtilmedi"}</dd></div><div><dt>Konuştuğu diller</dt><dd>{detail.languages?.join(", ") || "Belirtilmedi"}</dd></div></dl></section>
       <section className="staff-profile-section"><h3>Mesleki Bilgiler</h3><dl className="staff-facts"><div><dt>Mesleğe başlama yılı / Deneyim</dt><dd>{detail.careerStartYear ? `${detail.careerStartYear} · ${detail.experienceYears} yıl` : "Belirtilmedi"}</dd></div><div><dt>İşe başlama tarihi</dt><dd>{staffDate(detail.employmentStartDate)}</dd></div>{detail.duty === "Driver" ? <><div><dt>Ehliyet sınıfları</dt><dd>{detail.licenseClasses?.join(", ") || "Belirtilmedi"}</dd></div><div><dt>Kullanabildiği araç türleri</dt><dd>{detail.vehicleTypes?.join(", ") || "Belirtilmedi"}</dd></div></> : <>{[["Servis deneyimi", detail.serviceExperience, detail.serviceExperienceNotes], ["Bagaj işlemleri deneyimi", detail.baggageExperience, detail.baggageExperienceNotes], ["Yolcu iletişimi deneyimi", detail.passengerCommunicationExperience, detail.passengerCommunicationExperienceNotes]].map(([title, has, notes]) => <div key={String(title)}><dt>{title}</dt><dd>{has ? "Var" : "Belirtilmedi"}{notes ? ` · ${notes}` : ""}</dd></div>)}</>}</dl></section></>}
       <StaffDocuments key={detail.id} staffId={detail.id} fullName={detail.fullName} documents={detail.documents ?? []} changed={changed} />
+      {detail.duty === "Driver" && <DriverActivities key={`duty-${detail.id}`} staffId={detail.id} staffName={detail.fullName} />}
     </section>}
     <div className="form-grid"><label>Ad soyada göre ara<input type="search" value={search} onChange={e => setSearch(e.target.value)} /></label>
       <label>Göreve göre filtrele<select value={duty} onChange={e => setDuty(e.target.value)}><option value="">Tüm görevler</option><option value="Driver">Şoför</option><option value="Attendant">Muavin</option></select></label>

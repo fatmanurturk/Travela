@@ -26,3 +26,5 @@ appsettings.Development.json
 # Generated local QA artifacts (never public ticket storage)
 /tmp/
 /output/
+/backend/tools/tachograph-bridge.exe
+/backend/tools/tachograph-bridge

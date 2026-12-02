@@ -54,6 +54,16 @@ public sealed class CompanyAttentionController(TravelaDbContext db, TimeProvider
             p.RefundRequestedAt.HasValue ? DateTime.SpecifyKind(p.RefundRequestedAt.Value, DateTimeKind.Utc) : null)).ToList()));
         if ((await authorization.AuthorizeAsync(User, null, "trip.view")).Succeeded)
         {
+            await using (var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct)) {
+                await Travela.Api.DriverDuty.DriverDutyService.LockCompany(db, companyId.Value, ct);
+                await new Travela.Api.DriverDuty.DriverDutyService(db, clock).RefreshCompany(companyId.Value, ct);
+                await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
+            }
+            foreach (var (status, title) in new[] { ("NotSuitable", "Şoför ataması uygun olmayan seferler"), ("PlanChange", "Sürüş planı değişikliği gereken seferler"), ("Unable", "Veri veya kural kapsamı nedeniyle değerlendirilemeyen seferler") }) {
+                await AddTrips("driver-duty-" + status, title, scheduled.Where(t => t.DepartureTime > now && db.TripDutyStates.Any(s => s.TripId == t.Id && s.CompanyId == companyId && s.Status == status)), "Kayıtlı .DDD dosyaları ve sefer atamaları kontrol edilir. Sefer detayındaki dosya ve kapsam sınırlamalarını inceleyin.");
+            }
+            var warningStates = await db.TripDutyStates.AsNoTracking().Where(s => s.CompanyId == companyId && s.Warning != null).OrderByDescending(s => s.UpdatedAt).ToListAsync(ct);
+            groups.Add(new("driver-duty-revoked", "Geçersiz kılınan ekip doğrulamaları", warningStates.Count, warningStates.Take(10).Select(s => new CompanyAttentionItem(s.TripId.ToString(), $"Sefer #{s.TripId}", s.Warning!, $"/company/trips?detail={s.TripId}", DateTime.SpecifyKind(s.UpdatedAt, DateTimeKind.Utc))).ToList()));
             var today = StaffDates.Today(clock); var limit = today.AddDays(30);
             var documents = db.StaffDocuments.AsNoTracking().Where(d => d.CompanyId == companyId && !d.IsIndefinite && d.ExpiresOn <= limit);
             var total = await documents.CountAsync(ct);

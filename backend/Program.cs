@@ -96,11 +96,13 @@ builder.Services.AddScoped<TripLifecycleService>();
 builder.Services.AddOptions<TripOptions>().Bind(builder.Configuration.GetSection("Trips"));
 builder.Services.AddScoped<TripSegmentService>();
 builder.Services.AddScoped<TripLifecycleFilter>();
-builder.Services.AddControllers(options => options.Filters.AddService<TripLifecycleFilter>());
+builder.Services.AddControllers(options => { options.Filters.AddService<TripLifecycleFilter>(); options.Filters.Add(new Travela.Api.DriverDuty.DriverDutyConcurrencyFilter()); });
 if (builder.Configuration["Trips:LifecycleEnabled"] != "false") builder.Services.AddHostedService<TripLifecycleWorker>();
 builder.Services.AddSingleton<TicketPdfRenderer>();
 builder.Services.AddScoped<CompanyReportingService>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<Travela.Api.DriverDuty.TachographParser>();
+if (builder.Configuration["DriverDuty:WorkerEnabled"] != "false") builder.Services.AddHostedService<Travela.Api.DriverDuty.DriverDutyWorker>();
 builder.Services.AddDataProtection().SetApplicationName("Travela.AccountEmail");
 builder.Services.AddOptions<AccountEmailOptions>().Bind(builder.Configuration.GetSection("AccountEmail"))
     .Validate(options => options.Valid(builder.Environment), "Hesap e-postası veya ön yüz adresi yapılandırması geçersiz.").ValidateOnStart();

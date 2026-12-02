@@ -41,6 +41,7 @@ namespace Travela.Data
     base.OnModelCreating(modelBuilder);
     ConfigureSegments(modelBuilder);
     ConfigureStaff(modelBuilder);
+    ConfigureDriverDuty(modelBuilder);
     ConfigureGuestCheckout(modelBuilder);
     ConfigureSelections(modelBuilder);
     modelBuilder.Entity<LegalAcceptance>(entity =>

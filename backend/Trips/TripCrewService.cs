@@ -27,6 +27,9 @@ public class TripCrewService(TravelaDbContext db)
         if (requested.Count > 60 || requested.Any(c => c.StaffId <= 0) || requested.Select(c => c.StaffId).Distinct().Count() != requested.Count)
             throw new CrewValidationException("Aynı personel bir sefere yalnızca bir kez atanabilir. Geçerli personel seçin.");
         if (existing.Any(c => c.CompanyId != trip.CompanyId)) throw new CrewValidationException("Ekip ataması olan sefer başka firmaya aktarılamaz. Önce ekip atamalarını kaldırın.");
+        if (trip.Id != 0 && (await db.TripDutyPlans.AnyAsync(p => p.TripId == trip.Id && p.CompanyId != trip.CompanyId, ct) ||
+            await db.DriverActivities.AnyAsync(a => a.TripId == trip.Id && a.CompanyId != trip.CompanyId, ct)))
+            throw new CrewValidationException("Sürüş planı veya faaliyet geçmişi bağlı sefer başka firmaya aktarılamaz.");
         // Serialize assignments for each staff member, including simultaneous edits on different trips.
         var people = new Dictionary<int, CompanyStaff>();
         foreach (var id in requested.Select(c => c.StaffId).Order()) {
